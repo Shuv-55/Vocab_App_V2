@@ -1,0 +1,31 @@
+databases:
+  - name: vocab-db
+    plan: free
+    databaseName: vocab
+    user: vocab
+
+services:
+  - type: web
+    name: daily-vocab-trainer
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build:all
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vocab-db
+          property: connectionString
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: APP_URL
+        sync: false
